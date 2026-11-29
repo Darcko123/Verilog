@@ -273,6 +273,10 @@ Es la misma forma de onda que la del [semisumador](../02_half_adder/README.md#qu
 
 ### `black_cell`
 
+![Captura de GTKWave de black_cell](../../docs/gtkwave/black_cell_gtkwave.png)
+
+La captura muestra la simulación completa (0–16 ns) con el marcador a los 6 ns, donde `aux` y `Gij` suben.
+
 Añade `Gik`, `Pik`, `Gkj`, `Pkj`, `Gij`, `Pij` y, desde `uut`, la señal interna `aux`:
 
 | Intervalo | Vector `n` | Qué ocurre |
