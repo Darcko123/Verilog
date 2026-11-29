@@ -76,19 +76,9 @@ q⁺ = load·dato + ~load·enable·(q + 1) + ~load·~enable·q
 
 ## Diagrama de bloques
 
-```mermaid
-graph LR
-    Q0([q]) --> INC["+1"]
-    INC -- "q + 1" --> ME{"enable ?"}
-    Q0 -- q --> ME
-    ME --> ML{"load ?"}
-    D([dato]) --> ML
-    ML -- "q⁺" --> R["Registro de 8 bits<br/>(flip-flops D)"]
-    CLK([clk]) -- "posedge" --> R
-    R --> Q([q])
-```
+![Contador de programa: incrementador, dos multiplexores y registro](../../docs/img/program_counter.drawio.svg)
 
-Los dos rombos son el `if`/`else if` del bloque `always`: primero decide `enable` entre `q + 1` y `q`, y luego `load` decide entre eso y `dato`, por eso `load` tiene prioridad. La salida `q` del registro vuelve a entrar al incrementador y al multiplexor: ese lazo es lo que le da memoria. Diagrama provisional en Mermaid hasta tener `docs/img/program_counter.drawio.svg`.
+Los dos multiplexores son el `if`/`else if` del bloque `always`: primero decide `enable` entre `q + 1` y `q`, y luego `load` decide entre eso y `dato`, por eso `load` tiene prioridad. La salida `q` del registro vuelve a entrar al incrementador y al multiplexor: ese lazo es lo que le da memoria. El archivo `.drawio.svg` se puede abrir y editar en [draw.io](https://app.diagrams.net/).
 
 ## Teoría de Verilog
 
@@ -219,7 +209,11 @@ El testbench imprime `PASS` si `q` tiene el valor esperado después de cada uno 
 
 ## Qué observar en el VCD
 
-Este es uno de los dos VCD de demostración que se incluirán en `docs/vcd/` para poder abrirlos sin simular. Añade `clk`, `load`, `enable`, `dato` y `q` (los dos últimos en hexadecimal).
+![Captura de GTKWave de program_counter](../../docs/gtkwave/program_counter_gtkwave.png)
+
+La captura muestra el intervalo 8–168 ns con el marcador a los 155 ns, en el desbordamiento `ff → 00`.
+
+Este VCD está versionado en [docs/vcd/program_counter_tb.vcd](../../docs/vcd/program_counter_tb.vcd), así que se puede abrir sin simular: `gtkwave docs/vcd/program_counter_tb.vcd`. Añade `clk`, `load`, `enable`, `dato` y `q` (los dos últimos en hexadecimal).
 
 | Instante | Qué mirar |
 |----------|-----------|
