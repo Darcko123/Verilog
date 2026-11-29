@@ -39,12 +39,9 @@ En [nand_gate.v](nand_gate.v): `assign z = ~(a & b);`
 
 ## Diagrama de bloques
 
-```mermaid
-graph LR
-    a([a]) --> AND["&"]
-    b([b]) --> AND
-    AND --> NOT["~"] --> z([z])
-```
+![Puerta NAND: una AND seguida de una negación](../../docs/img/nand_gate.drawio.svg)
+
+La burbuja a la salida de la AND es la negación `~`. El archivo `.drawio.svg` se puede abrir y editar en [draw.io](https://app.diagrams.net/).
 
 ## Teoría de Verilog
 
@@ -126,6 +123,10 @@ gtkwave build/nand_gate_tb.vcd    # abre las ondas
 El testbench recorre las 4 combinaciones de `a1` y `b1`, espera 10 ns en cada una y compara `z1` con `~(a1 & b1)`. Imprime `PASS` si todas coinciden.
 
 ## Qué observar en el VCD
+
+![Captura de GTKWave de nand_gate](../../docs/gtkwave/nand_gate_gtkwave.png)
+
+La captura muestra la simulación completa (0–40 ns) con el marcador (línea roja) a los 30 ns, el único intervalo en que `z1 = 0`.
 
 Añade `nand_gate_tb.a1`, `nand_gate_tb.b1` y `nand_gate_tb.z1` en GTKWave:
 
