@@ -8,16 +8,17 @@
 IVERILOG ?= iverilog
 VVP      ?= vvp
 BUILD    := build
-MODDIRS  := $(wildcard modules/*)
+# fpga/*/ (con barra) solo casa con directorios, no con fpga/README.md
+MODDIRS  := $(wildcard modules/*) $(wildcard fpga/*/)
 INCDIRS  := $(foreach d,$(MODDIRS),-y $(d))
-TBS      := $(sort $(wildcard modules/*/*_tb.v))
+TBS      := $(sort $(wildcard modules/*/*_tb.v fpga/*/*_tb.v))
 VCDFLAGS := $(if $(VCD),+vcd,)
 
 .PHONY: test sim clean help
 
 test: | $(BUILD)
 	@set -e; \
-	if [ -z "$(TBS)" ]; then echo "No hay testbenches en modules/"; exit 1; fi; \
+	if [ -z "$(TBS)" ]; then echo "No hay testbenches en modules/ ni en fpga/"; exit 1; fi; \
 	passed=""; failed=""; \
 	for tb in $(TBS); do \
 		name=$$(basename "$$tb" .v); \
@@ -42,7 +43,7 @@ test: | $(BUILD)
 sim: | $(BUILD)
 	@set -e; \
 	if [ -z "$(M)" ]; then echo "Uso: make sim M=<modulo>"; exit 1; fi; \
-	tb=$$(find modules -name '$(M)_tb.v' -print -quit); \
+	tb=$$(find modules fpga -name '$(M)_tb.v' -print -quit); \
 	if [ -z "$$tb" ]; then echo "No se encontró el testbench de $(M)"; exit 1; fi; \
 	name="$(M)_tb"; \
 	$(IVERILOG) -o $(BUILD)/$$name.vvp $(INCDIRS) "$$tb"; \

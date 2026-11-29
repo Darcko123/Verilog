@@ -4,3 +4,4 @@ build/
 !docs/vcd/*.vcd
 PLAN.md
 tree.txt
+PLAN_FPGA.md
