@@ -1,0 +1,41 @@
+# UCF maestro de la Numato Lab Mimas Spartan 6 (XC6SLX9-2TQG144C).
+#
+# Es la única fuente de verdad de los pines de la placa. Cada ejemplo copia
+# a su propio .ucf solo las líneas que usa: ISE da error si el UCF nombra una
+# red que no existe en el diseño.
+#
+# Fuentes:
+#   [Esq] Numato, MimasSpartan6ModuleSch.pdf (KiCad, 3 dic 2013), hojas 4/5 y 5/5.
+#   [Doc] Numato, docs.numato.com/docs/mimas-spartan-6-fpga-development-board
+#         (18 feb 2016), sección indicada.
+#
+# Tensión de E/S: los bancos 0, 1 y 3 van a VCCIO, que fija el puente de
+# soldadura GS2: 1-2 = 3.3 V, 2-3 = 2.5 V [Esq 5/5]. Reloj, LEDs y pulsadores
+# están en el banco 0. Con GS2 en 1-2 (comprobado en la placa): LVCMOS33.
+
+# --- Reloj ------------------------------------------------------------------
+# Oscilador FXO-HC536R de 100 MHz -> P126 (IO_L36N_GCLK14_0, entrada de reloj
+# global) [Esq 5/5; Doc §8].
+NET "clk" LOC = P126 | IOSTANDARD = LVCMOS33;
+NET "clk" TNM_NET = "clk";
+TIMESPEC "TS_clk" = PERIOD "clk" 10 ns HIGH 50%;
+
+# --- LEDs -------------------------------------------------------------------
+# 8 LEDs activos a nivel alto: pin -> 330 ohm -> ánodo, cátodo a GND [Esq 4/5, 5/5].
+NET "led<0>" LOC = P119 | IOSTANDARD = LVCMOS33;
+NET "led<1>" LOC = P118 | IOSTANDARD = LVCMOS33;
+NET "led<2>" LOC = P117 | IOSTANDARD = LVCMOS33;
+NET "led<3>" LOC = P116 | IOSTANDARD = LVCMOS33;
+NET "led<4>" LOC = P115 | IOSTANDARD = LVCMOS33;
+NET "led<5>" LOC = P114 | IOSTANDARD = LVCMOS33;
+NET "led<6>" LOC = P112 | IOSTANDARD = LVCMOS33;
+NET "led<7>" LOC = P111 | IOSTANDARD = LVCMOS33;
+
+# --- Pulsadores ---------------------------------------------------------------
+# 4 pulsadores táctiles que cierran a GND: pulsado = 0. La placa no tiene
+# pull-up, así que PULLUP es obligatorio; sin él, la entrada flota al soltar
+# [Esq 4/5, 5/5; Doc §2.6].
+NET "sw<0>" LOC = P124 | IOSTANDARD = LVCMOS33 | PULLUP;
+NET "sw<1>" LOC = P123 | IOSTANDARD = LVCMOS33 | PULLUP;
+NET "sw<2>" LOC = P121 | IOSTANDARD = LVCMOS33 | PULLUP;
+NET "sw<3>" LOC = P120 | IOSTANDARD = LVCMOS33 | PULLUP;

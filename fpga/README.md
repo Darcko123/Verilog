@@ -2,9 +2,17 @@
 
 Esta carpeta lleva a una placa real los módulos que en [`modules/`](../modules/) solo se simulan. La placa es la **Numato Lab Mimas Spartan 6** original (Xilinx Spartan-6 XC6SLX9, encapsulado TQG144). No es la Mimas V2 ni la Mimas A7, que tienen otro encapsulado, otros pines y, en el caso de la A7, otra herramienta.
 
-> **Estado:** guía en construcción. De momento cubre la instalación de las herramientas, el flujo de síntesis e implementación y la programación de la placa. Los ejemplos (`01_led_pattern`, `02_full_adder_top`…) se añaden tema a tema.
+> **Estado:** guía en construcción. Cubre la instalación de las herramientas, el flujo de síntesis e implementación, las restricciones de pines y la programación de la placa. Los ejemplos se añaden tema a tema.
 >
 > Los testbenches de `fpga/*/` pasan por el mismo `make test` (y la misma CI) que los de `modules/`, y `make sim M=<modulo>` los encuentra en las dos carpetas.
+
+## Ejemplos
+
+| # | Ejemplo | Qué enseña | Reutiliza |
+|---|---------|------------|-----------|
+| 01 | [led_pattern](01_led_pattern/) | Primer UCF: un patrón fijo en los 8 LEDs | — |
+
+Todos los pines de la placa están en [mimas.ucf](mimas.ucf), comentados con su fuente; cada ejemplo copia de ahí solo los que usa (§3).
 
 ## La placa
 
@@ -104,7 +112,7 @@ La licencia queda ligada a esa MAC. Si cambias de interfaz en la función `xil`,
 
 ### 1.6 Comprobar la instalación
 
-`xil ise` → **File → New Project**. Crea el proyecto en `build/ise/<ejemplo>/`, que ya está ignorado por git, y añade las fuentes por referencia, sin copiarlas. Usa esta configuración:
+`xil ise` → **File → New Project**. Como **Name** pon el nombre del módulo *top* (`led_pattern`, no `01_led_pattern`: ISE no acepta nombres que empiecen por un número) y como **Location** la carpeta `build/ise/` del repositorio. ISE crea el proyecto en `build/ise/<top>/`, que ya está ignorada por git. Añade las fuentes por referencia, sin copiarlas. Usa esta configuración:
 
 | Campo | Valor |
 |-------|-------|
@@ -129,7 +137,7 @@ Lo que en simulación es un solo paso (`iverilog` + `vvp`) en una FPGA son cuatr
 | **Implement Design → Translate** | `ngdbuild` | `.ngc` + `.ucf` → `.ngd` | Une la netlist con las restricciones (pines, reloj) |
 | **Implement Design → Map** | `map` | `.ngd` → `.ncd` | Encaja las primitivas en los recursos reales del XC6SLX9 (*slices*, IOB) |
 | **Implement Design → Place & Route** | `par` | `.ncd` → `.ncd` | Coloca cada *slice* en un sitio concreto del chip y tiende las conexiones |
-| **Generate Programming File** | `bitgen` | `.ncd` → `.bit` / `.bin` | Genera el archivo de configuración (§3) |
+| **Generate Programming File** | `bitgen` | `.ncd` → `.bit` / `.bin` | Genera el archivo de configuración (§4) |
 
 ### 2.1 Primer recorrido: `full_adder` sin UCF
 
@@ -183,9 +191,43 @@ P45|a|IOB|IO_L49N_D4_2|INPUT|LVCMOS25*|...|UNLOCATED|...
 P48|cout|IOB|IO_L48P_D7_2|OUTPUT|LVCMOS25*|...|UNLOCATED|...
 ```
 
-`UNLOCATED` significa que el pin lo ha elegido ISE (aquí, pines del banco 2 que en la placa no van a ningún LED ni pulsador) y `LVCMOS25*` que el estándar de E/S es el de por defecto, no el de la placa. Esto es lo que corrige el UCF del siguiente tema. **Este bitstream se puede generar, pero no se carga en la placa.**
+`UNLOCATED` significa que el pin lo ha elegido ISE (aquí, pines del banco 2 que en la placa no van a ningún LED ni pulsador) y `LVCMOS25*` que el estándar de E/S es el de por defecto, no el de la placa. Esto es lo que corrige el UCF (§3). **Este bitstream se puede generar, pero no se carga en la placa.**
 
-## 3. Generar el archivo `.bin`
+## 3. Restricciones de pines: el UCF
+
+El **UCF** (*User Constraints File*) le dice a ISE a qué pin físico va cada puerto del módulo *top* y con qué estándar eléctrico. Una línea de [mimas.ucf](mimas.ucf):
+
+```
+NET "led<0>" LOC = P119 | IOSTANDARD = LVCMOS33;
+```
+
+| Parte | Significado |
+|-------|-------------|
+| `NET "led<0>"` | La red: un puerto del módulo *top*. Los bits de un bus se escriben con `<>`, no con `[]`: `led[0]` en Verilog es `led<0>` en el UCF |
+| `LOC = P119` | Pin del encapsulado TQG144 (`P` + número de pata) |
+| `IOSTANDARD = LVCMOS33` | Niveles eléctricos: CMOS a 3.3 V, la tensión del banco 0 con `GS2` en 1-2 |
+| `PULLUP` | Activa la resistencia de *pull-up* interna del pin (los pulsadores la necesitan) |
+| `\|` y `;` | `\|` separa varias restricciones de la misma red; `;` termina la línea. `#` empieza un comentario |
+
+[mimas.ucf](mimas.ucf) tiene los 13 pines comprobados de la placa (reloj, 8 LEDs, 4 pulsadores), cada uno con el documento y la hoja de donde sale. **Ningún ejemplo lo usa directamente**: si el UCF nombra una red que el diseño no tiene, *Translate* se para con un error por cada línea:
+
+```
+ERROR:ConstraintSystem:59 - Constraint <NET "clk" LOC = P126 |>
+   [.../fpga/mimas.ucf(19)]: NET "clk" not found.
+```
+
+Por eso cada ejemplo lleva su propio `.ucf` con solo las líneas que usa, copiadas de `mimas.ucf`.
+
+### 3.1 Añadir el UCF al proyecto y comprobarlo
+
+1. **Project → Add Source** → el `.ucf` del ejemplo. ISE lo asocia al módulo *top*.
+2. Ejecuta **Implement Design**. Si un nombre del UCF no coincide con un puerto (por ejemplo, `leds<0>` en lugar de `led<0>`), falla en *Translate* con el error de arriba.
+3. Abre **Design Summary → Pinout Report** y comprueba, para cada puerto:
+   - **Pin Number**: el de la tabla de [La placa](#la-placa).
+   - **IO Standard**: `LVCMOS33`, sin el `*` que marca un valor por defecto.
+   - **Constraint**: `LOCATED`. Si sale `UNLOCATED`, ese puerto no tiene `LOC` y ISE le ha elegido un pin cualquiera: no cargues ese `.bin`.
+
+## 4. Generar el archivo `.bin`
 
 La herramienta de la placa solo acepta el bitstream en binario:
 
@@ -193,9 +235,11 @@ La herramienta de la placa solo acepta el bitstream en binario:
 2. En **General Options**, marca **Create Binary Configuration File** (equivale a `bitgen -g Binary:yes`).
 3. Ejecuta **Generate Programming File**. El archivo `<top>.bin` aparece en la carpeta del proyecto, junto al `.bit`.
 
+La opción es **por proyecto** y viene desactivada: hay que marcarla en cada proyecto nuevo. Si solo aparece el `.bit`, abre `<top>.ut` en la carpeta del proyecto (las opciones con las que se ejecutó `bitgen`): si dice `-g Binary:no`, marca la opción y vuelve a ejecutar **Generate Programming File**. ISE solo repite ese paso, no la síntesis ni la implementación.
+
 Sin UCF, ISE asigna los pines a su criterio: **no cargues en la placa un `.bin` generado sin las restricciones de pines.**
 
-## 4. Programar la placa desde Linux: `mimasconfig.py`
+## 5. Programar la placa desde Linux: `mimasconfig.py`
 
 La aplicación gráfica de Numato ("Mimas configuration application") es para Windows. En Linux se usa el script oficial de Numato **`mimasconfig.py`** (Python 3, GPL), publicado en el repositorio [numato/samplecode](https://github.com/numato/samplecode/blob/master/FPGA/Mimas/tools/configuration/python/mimasconfig.py) para esta misma placa.
 
@@ -216,7 +260,7 @@ curl -LO https://raw.githubusercontent.com/numato/samplecode/64637fb21bdbe5fc8d0
 ### Uso
 
 ```bash
-python3 ~/herramientas/mimas/mimasconfig.py /dev/ttyACM0 build/ise/01_led_pattern/led_pattern.bin
+python3 ~/herramientas/mimas/mimasconfig.py /dev/ttyACM0 build/ise/led_pattern/led_pattern.bin
 ```
 
 Para saber en qué puerto ha aparecido la placa, ejecuta `ls /dev/ttyACM*` antes y después de conectarla.
@@ -236,7 +280,7 @@ Como el diseño queda en la flash, **sigue en la placa al desconectarla y volver
 
 - **`Permission denied` en `/dev/ttyACM0`**: falta el grupo `dialout` (ver *Requisitos*).
 - **`Unable to read SPI Flash ID`** o comunicación errática nada más conectar la placa: ModemManager sondea los dispositivos `ttyACM` como si fueran módems. Prueba a pararlo mientras programas, con `sudo systemctl stop ModemManager`.
-- Numato lo probó en Ubuntu 14.04 con Python 3.4 y pySerial 2.7. Esta guía todavía no lo ha probado en Ubuntu 24.04 con una placa real.
+- Numato lo probó en Ubuntu 14.04 con Python 3.4 y pySerial 2.7. Esta guía lo ha usado en Ubuntu 24.04 para cargar [01_led_pattern](01_led_pattern/) en la placa, sin cambios en el script.
 
 ## Referencias
 
