@@ -1,0 +1,6 @@
+build/
+*.vvp
+*.vcd
+!docs/vcd/*.vcd
+PLAN.md
+tree.txt
