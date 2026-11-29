@@ -221,6 +221,10 @@ El testbench compara `{Cout, Sum}` con `A + B + Cin` calculado en 5 bits para la
 
 ## Qué observar en el VCD
 
+![Captura de GTKWave de brent_kung_4bit](../../docs/gtkwave/brent_kung_4bit_gtkwave.png)
+
+La captura muestra el intervalo 372–380 ns con el marcador a los 376 ns (`7 + 8 + 1`): `P = 1111`, `P_Stage1 = 11z1` (en rojo, por la `z`) y `uut/gc23/Gij = 1`.
+
 Añade `A`, `B`, `Cin`, `Sum`, `Cout` y `expected` en formato hexadecimal. Desde `uut`, añade `G`, `P`, `G0_with_Cin` y los vectores `G_Stage1`…`G_Stage4` y `P_Stage1` en binario.
 
 | Instante | A | B | Cin | Qué mirar |
