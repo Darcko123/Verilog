@@ -203,7 +203,7 @@ NET "led<0>" LOC = P119 | IOSTANDARD = LVCMOS33;
 
 | Parte | Significado |
 |-------|-------------|
-| `NET "led<0>"` | La red: un puerto del módulo *top*. Los bits de un bus se escriben con `<>`, no con `[]`: `led[0]` en Verilog es `led<0>` en el UCF |
+| `NET "led<0>"` | La red: un puerto del módulo *top*. ISE acepta los bits de un bus con `<>` o con `[]` (`led<0>` y `led[0]` son lo mismo). Este repositorio usa `<>` porque es como aparecen en los informes de ISE; PlanAhead escribe `[]` (§3.2) |
 | `LOC = P119` | Pin del encapsulado TQG144 (`P` + número de pata) |
 | `IOSTANDARD = LVCMOS33` | Niveles eléctricos: CMOS a 3.3 V, la tensión del banco 0 con `GS2` en 1-2 |
 | `PULLUP` | Activa la resistencia de *pull-up* interna del pin (los pulsadores la necesitan) |
@@ -226,6 +226,65 @@ Por eso cada ejemplo lleva su propio `.ucf` con solo las líneas que usa, copiad
    - **Pin Number**: el de la tabla de [La placa](#la-placa).
    - **IO Standard**: `LVCMOS33`, sin el `*` que marca un valor por defecto.
    - **Constraint**: `LOCATED`. Si sale `UNLOCATED`, ese puerto no tiene `LOC` y ISE le ha elegido un pin cualquiera: no cargues ese `.bin`.
+
+### 3.2 Generar el UCF de forma interactiva: PlanAhead
+
+ISE 14.7 trae **PlanAhead**, que tiene una vista de asignación de pines (*I/O Planning*) parecida a la de STM32CubeMX: un dibujo del encapsulado con los bancos, una tabla con los puertos del diseño y columnas para elegir el pin y el estándar de E/S. Al guardar, escribe el UCF.
+
+**La diferencia con CubeMX** es que PlanAhead no sabe nada de la placa: conoce el chip (XC6SLX9 en TQG144), pero no que P119 va a un LED o que P124 es un pulsador. CubeMX trae una definición de cada placa de ST; para la Mimas no existe nada equivalente en ISE. Los números de pin hay que sacarlos igualmente del esquemático, es decir, de la tabla de [La placa](#la-placa) o de [mimas.ucf](mimas.ucf).
+
+Lo que sí aporta frente a escribir el UCF a mano:
+
+- Solo ofrece los puertos que existen en el diseño, así que no hay errores de nombre.
+- Comprueba las reglas eléctricas al asignar: avisa si dos puertos van al mismo pin, si se mezclan estándares incompatibles en un banco, etc.
+- Marca qué pines son de reloj global (`GCLK`), útil para la entrada de reloj de los ejemplos con reloj.
+
+**Cómo abrirlo desde ISE:**
+
+1. Con el proyecto abierto y el módulo *top* seleccionado, en *Processes* despliega **User Constraints** y haz doble clic en **I/O Pin Planning (PlanAhead) - Pre-Synthesis**. Si el proyecto no tiene UCF, ISE ofrece crear uno y añadirlo.
+2. En PlanAhead, abre la pestaña **I/O Ports**. Por cada puerto, rellena la columna **Site** (el pin, p. ej. `P119`) y **I/O Std** (`LVCMOS33`). Para un pulsador, pon **Pull Type** = `PULLUP`.
+3. **File → Save Constraints** (Ctrl+S) y cierra PlanAhead. ISE vuelve a ejecutar *Implement Design* con el UCF nuevo.
+4. Comprueba el Pinout Report igual que en la §3.1.
+
+**Qué escribe.** Probado con PlanAhead 14.7 por Tcl sobre `led_pattern`, al guardar deja una restricción por línea y los buses con corchetes:
+
+```
+NET "led[0]" LOC = P119;
+NET "led[0]" IOSTANDARD = LVCMOS33;
+```
+
+Si el UCF ya existía, lo **reescribe** con ese formato: conserva los comentarios del principio del archivo, pero cambia `led<0>` por `led[0]` y separa `LOC | IOSTANDARD` en dos líneas. ISE lo acepta igual; solo cambia el aspecto.
+
+**Qué se usa en este repositorio:** los UCF de los ejemplos se escriben copiando de `mimas.ucf`, que ya tiene los pines comprobados, cada uno con su fuente. Es más rápido que asignarlos uno a uno y no pierde los comentarios. PlanAhead es útil para explorar el encapsulado o para conectar algo nuevo a las cabeceras P1/P2 de la placa. En ese caso, una vez comprobado el pin, se añade a `mimas.ucf` con su fuente.
+
+> La vista gráfica de PlanAhead no se ha probado aún en este equipo. Lo comprobado es que arranca (`xil planAhead`, versión 14.7) y que, manejado por Tcl, lee y escribe el UCF como se describe arriba.
+
+### 3.3 Estructura del UCF de cada ejemplo
+
+Se haga a mano o con PlanAhead, el `.ucf` de un ejemplo sigue esta plantilla:
+
+```
+# <ejemplo>: qué usa (p. ej. "4 pulsadores y 5 LEDs"). Líneas copiadas de ../mimas.ucf (ahí están las fuentes).
+# Banco 0 a 3.3 V (puente GS2 en 1-2): LVCMOS33.
+
+# Reloj (solo si el diseño tiene clk)
+NET "clk" LOC = P126 | IOSTANDARD = LVCMOS33;
+NET "clk" TNM_NET = "clk";
+TIMESPEC "TS_clk" = PERIOD "clk" 10 ns HIGH 50%;
+
+# Entradas: pulsadores (activos a nivel bajo, PULLUP obligatorio)
+NET "sw<0>" LOC = P124 | IOSTANDARD = LVCMOS33 | PULLUP;
+
+# Salidas: LEDs (activos a nivel alto)
+NET "led<0>" LOC = P119 | IOSTANDARD = LVCMOS33;
+```
+
+Reglas:
+
+1. **Una línea por cada bit** de cada puerto del módulo *top*, ni más ni menos. Si sobra una, *Translate* falla (`NET ... not found`). Si falta una, el puerto sale `UNLOCATED`.
+2. **Los nombres son los de los puertos del *top***: si el *top* llama `btn` a un pulsador, el UCF dice `NET "btn<0>"`, aunque `mimas.ucf` lo llame `sw<0>`. Se copia el pin y se cambia el nombre.
+3. **Siempre `IOSTANDARD = LVCMOS33`** en esta placa (banco 0 a 3.3 V), y **`PULLUP` en todo pulsador**.
+4. **El reloj lleva siempre su `PERIOD`**: sin él, ISE no comprueba la temporización.
 
 ## 4. Generar el archivo `.bin`
 

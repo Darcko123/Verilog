@@ -39,7 +39,7 @@ El código solo usa lo visto en [00_hello](../../modules/00_hello/README.md#teor
 En simulación, el nivel superior es el testbench y el diseño es una instancia más. En la FPGA, el nivel superior es el **módulo *top*** del proyecto ISE, y cada uno de sus puertos sale a un pin físico del chip. Por eso:
 
 - El nombre del puerto es el que se usa en el UCF: `output wire [7:0] led` obliga a escribir `NET "led<0>"`…`NET "led<7>"`. Cualquier diferencia (`leds`, `LED`) hace fallar *Translate*.
-- En el UCF, los bits de un bus van con `<>`: `led[0]` en Verilog es `led<0>` en el UCF.
+- En el UCF, los bits de un bus se escriben `led<0>` (o `led[0]`, que ISE también acepta; el repositorio usa `<>`).
 - Todos los puertos del *top* necesitan un `LOC`. Un puerto sin él no da error, pero ISE le asigna un pin cualquiera (`UNLOCATED` en el Pinout Report).
 
 ### Una constante no gasta lógica
@@ -71,7 +71,7 @@ gtkwave build/led_pattern_tb.vcd
 
 ### Restricciones
 
-[led_pattern.ucf](led_pattern.ucf) tiene solo las 8 líneas de los LEDs, copiadas de [mimas.ucf](../mimas.ucf):
+[led_pattern.ucf](led_pattern.ucf) tiene solo las 8 líneas de los LEDs, copiadas de [mimas.ucf](../mimas.ucf) con la [plantilla de la guía](../README.md#33-estructura-del-ucf-de-cada-ejemplo). También se puede generar de forma interactiva con PlanAhead ([§3.2](../README.md#32-generar-el-ucf-de-forma-interactiva-planahead)):
 
 ```
 NET "led<0>" LOC = P119 | IOSTANDARD = LVCMOS33;
