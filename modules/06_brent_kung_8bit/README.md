@@ -114,7 +114,11 @@ Cout   = G_Stage7[7]             (= c₈)
 
 ## Diagrama de bloques
 
-Celdas por nivel (columnas de bit 7 a 0). ● celda negra, ◐ celda gris, ○ buffer, — copia con `assign`:
+![Árbol de prefijos de brent_kung_8bit](../../docs/img/brent_kung_8bit.drawio.svg)
+
+Se lee igual que el [diagrama de 05](../05_brent_kung_4bit/README.md#diagrama-de-bloques): cada línea vertical lleva la señal de su columna, cada diagonal la del grupo bajo y un punto indica que la señal se reparte. El archivo `.drawio.svg` se puede abrir y editar en [draw.io](https://app.diagrams.net/).
+
+La misma información en forma de tabla. Celdas por nivel (columnas de bit 7 a 0). ● celda negra, ◐ celda gris, ○ buffer, — copia con `assign`:
 
 | Nivel | Bit 7 | Bit 6 | Bit 5 | Bit 4 | Bit 3 | Bit 2 | Bit 1 | Bit 0 |
 |-------|-------|-------|-------|-------|-------|-------|-------|-------|
@@ -131,7 +135,7 @@ Celdas por nivel (columnas de bit 7 a 0). ● celda negra, ◐ celda gris, ○ b
 - Las celdas negras están en el ascenso y solo en grupos que **no llegan al bit 0**: su `P` hace falta más arriba. Las grises producen directamente un acarreo.
 - Las columnas 3…0 son el árbol de [05](../05_brent_kung_4bit/README.md#diagrama-de-bloques) con dos niveles vacíos más.
 
-Tabla provisional hasta tener `docs/img/brent_kung_8bit.drawio.svg`. La red de Brent-Kung de la literatura aparece en la figura 11.29 de Weste y Harris, p. 449 (ver [Referencias](#referencias)).
+La red de Brent-Kung de la literatura aparece en la figura 11.29 de Weste y Harris, p. 449 (ver [Referencias](#referencias)).
 
 ## Teoría de Verilog
 
@@ -207,6 +211,10 @@ gtkwave build/brent_kung_8bit_tb.vcd    # ≈ 36 MB
 El testbench compara `{Cout, Sum}` con `A + B + Cin` calculado en 9 bits para los 2¹⁷ vectores e imprime `PASS` si coinciden todos.
 
 ## Qué observar en el VCD
+
+![Captura de GTKWave de brent_kung_8bit](../../docs/gtkwave/brent_kung_8bit_gtkwave.png)
+
+La captura muestra el intervalo 32509–32517 ns con el marcador a los 32513 ns (`7f + 01`): `uut/G_Stage7 = 01111111` y `uut/gc76/Gij = 1`, al final del camino más largo.
 
 Añade `A`, `B`, `Sum` y `expected` en hexadecimal y `Cin` y `Cout` en binario. Desde `uut`, añade `G`, `P`, `G0_with_Cin` y `G_Stage7` en binario: `G_Stage7` contiene los acarreos `c₈…c₁`. Con 131 072 ns de simulación, conviene saltar a cada instante escribiéndolo en los campos *From*/*To* de la barra de GTKWave.
 
