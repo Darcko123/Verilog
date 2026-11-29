@@ -104,38 +104,12 @@ En [ripple_carry_adder.v](ripple_carry_adder.v), los acarreos intermedios `c₁`
 
 ## Diagrama de bloques
 
-### `full_adder`
+![full_adder con sus puertas y ripple_carry_adder con cuatro full_adder](../../docs/img/full_adder.drawio.svg)
 
-```mermaid
-graph LR
-    a([a]) --> X1["XOR"]
-    b([b]) --> X1
-    a --> A2["AND"]
-    b --> A2
-    X1 -- salXor1 --> X2["XOR"]
-    cin([cin]) --> X2
-    X1 -- salXor1 --> A1["AND"]
-    cin --> A1
-    X2 --> s([s])
-    A1 -- salAnd1 --> O["OR"]
-    A2 -- salAnd2 --> O
-    O --> cout([cout])
-```
+- **Arriba**, `full_adder` tal como está en el código: dos XOR, dos AND y una OR, con las señales internas `salXor1`, `salAnd1` y `salAnd2`. Las XOR y la AND de la izquierda forman el primer semisumador; la segunda XOR y la AND de `salAnd1`, el segundo.
+- **Abajo**, `ripple_carry_adder`: el acarreo entra por `FA0` y atraviesa los cuatro sumadores (`CS0`, `CS1`, `CS2`) hasta `cout`.
 
-### `ripple_carry_adder`
-
-```mermaid
-graph RL
-    cin([cin]) --> FA0
-    FA0["FA0<br/>a[0], b[0]"] -- CS0 --> FA1["FA1<br/>a[1], b[1]"]
-    FA1 -- CS1 --> FA2["FA2<br/>a[2], b[2]"]
-    FA2 -- CS2 --> FA3["FA3<br/>a[3], b[3]"]
-    FA3 --> cout([cout])
-    FA0 --> s0([s0])
-    FA1 --> s1([s1])
-    FA2 --> s2([s2])
-    FA3 --> s3([s3])
-```
+El archivo `.drawio.svg` se puede abrir y editar en [draw.io](https://app.diagrams.net/).
 
 ## Teoría de Verilog
 
@@ -261,6 +235,10 @@ Ambos imprimen `PASS` si no hay errores.
 
 ### `full_adder`
 
+![Captura de GTKWave de full_adder](../../docs/gtkwave/full_adder_gtkwave.png)
+
+La captura muestra la simulación completa (0–80 ns) con el marcador a los 60 ns, donde `salAnd1` baja, `salAnd2` sube y `cout1` no cambia.
+
 Añade `full_adder_tb.a1`, `b1`, `cin1`, `s1` y `cout1`, y desde `uut`, las señales internas `salXor1`, `salAnd1` y `salAnd2`:
 
 | Instante | a1 | b1 | cin1 | salXor1 | salAnd1 | salAnd2 | cout1 | s1 |
@@ -278,7 +256,7 @@ Añade `full_adder_tb.a1`, `b1`, `cin1`, `s1` y `cout1`, y desde `uut`, las señ
 - `cout1` vale 1 en cuatro intervalos, pero **por dos caminos distintos**: de 30 a 60 ns lo produce `salAnd1` (el acarreo del segundo semisumador) y de 60 a 80 ns lo produce `salAnd2` (`a · b`). A los 60 ns, `salAnd1` baja y `salAnd2` sube a la vez, y `cout1` no tiene ningún flanco.
 - `salAnd1` y `salAnd2` nunca valen 1 a la vez. Por eso basta una OR para combinarlos.
 
-Este es uno de los dos VCD de demostración que se incluirán en `docs/vcd/` para poder abrirlos sin simular.
+Este VCD está versionado en [docs/vcd/full_adder_tb.vcd](../../docs/vcd/full_adder_tb.vcd), así que se puede abrir sin simular: `gtkwave docs/vcd/full_adder_tb.vcd`.
 
 ### `ripple_carry_adder`
 
