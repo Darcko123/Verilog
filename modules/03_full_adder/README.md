@@ -7,6 +7,8 @@ Esta carpeta contiene dos módulos:
 | `full_adder` | [full_adder.v](full_adder.v) | Suma 3 bits: `a`, `b` y el acarreo de entrada `cin` |
 | `ripple_carry_adder` | [ripple_carry_adder.v](ripple_carry_adder.v) | Suma dos números de 4 bits encadenando 4 `full_adder` |
 
+Llévalo a la placa → [fpga/02_full_adder_top](../../fpga/02_full_adder_top/): `full_adder` con tres pulsadores y los LEDs de la Mimas Spartan 6.
+
 ## Concepto
 
 ### `full_adder`

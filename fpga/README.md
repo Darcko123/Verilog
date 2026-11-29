@@ -11,6 +11,7 @@ Esta carpeta lleva a una placa real los módulos que en [`modules/`](../modules/
 | # | Ejemplo | Qué enseña | Reutiliza |
 |---|---------|------------|-----------|
 | 01 | [led_pattern](01_led_pattern/) | Primer UCF: un patrón fijo en los 8 LEDs | — |
+| 02 | [full_adder_top](02_full_adder_top/) | Primeras entradas: pulsadores activos a nivel bajo, `PULLUP`, *wrapper* de placa | [`full_adder`](../modules/03_full_adder/) |
 
 Todos los pines de la placa están en [mimas.ucf](mimas.ucf), comentados con su fuente; cada ejemplo copia de ahí solo los que usa (§3).
 
