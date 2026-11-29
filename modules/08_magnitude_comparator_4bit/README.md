@@ -109,35 +109,13 @@ AequalB   = x₃ · x₂ · x₁ · x₀
 
 ## Diagrama de bloques
 
-```mermaid
-graph LR
-    subgraph E1["Etapa 1 (un bloque por bit i = 3…0)"]
-        Ai([Aᵢ]) --> L["ANDi1 = ~Aᵢ·Bᵢ"]
-        Bi([Bᵢ]) --> L
-        Ai --> G["ANDi0 = Aᵢ·~Bᵢ"]
-        Bi --> G
-        L --> X["xᵢ = NOR"]
-        G --> X
-    end
-    subgraph E2["Etapa 2"]
-        S2L["secondStage6, 4, 2<br/>x de los bits superiores · ANDi1"]
-        S2G["secondStage5, 3, 1<br/>x de los bits superiores · ANDi0"]
-    end
-    L --> S2L
-    G --> S2G
-    X --> S2L
-    X --> S2G
-    X --> EQ["AND de x₃…x₀"]
-    L -- AND31 --> OL["OR"]
-    S2L --> OL
-    G -- AND30 --> OG["OR"]
-    S2G --> OG
-    OL --> LT([ALessB])
-    OG --> GT([AGreaterB])
-    EQ --> E([AequalB])
-```
+![Comparador de magnitud: bloques de bit, segunda etapa y salidas](../../docs/img/magnitude_comparator_4bit.drawio.svg)
 
-Diagrama provisional en Mermaid hasta tener `docs/img/magnitude_comparator_4bit.drawio.svg`. La etapa 1 se repite para los cuatro bits; el bit 3 entra directamente en las OR (`AND31`, `AND30`) porque no tiene bits por encima.
+- **Arriba**, los cuatro bloques de bit. Cada uno da tres señales, que bajan como raíles verticales: `ANDi1` (`<`), `xᵢ` (`=`) y `ANDi0` (`>`).
+- **En medio**, cada puerta AND toma sus entradas de los raíles (un punto es una conexión; un cruce sin punto no lo es). Las filas siguen la tabla de decisión: de arriba abajo, del bit 3 al bit 0.
+- **Abajo**, el interior de un bloque de bit, con los nombres del código.
+
+El archivo `.drawio.svg` se puede abrir y editar en [draw.io](https://app.diagrams.net/). La etapa 1 se repite para los cuatro bits; el bit 3 entra directamente en las OR (`AND31`, `AND30`) porque no tiene bits por encima.
 
 ## Teoría de Verilog
 
@@ -208,6 +186,10 @@ gtkwave build/magnitude_comparator_4bit_tb.vcd
 El testbench imprime `PASS` si las tres salidas coinciden con `A < B`, `A > B` y `A == B` en las 256 combinaciones.
 
 ## Qué observar en el VCD
+
+![Captura de GTKWave de magnitude_comparator_4bit](../../docs/gtkwave/magnitude_comparator_4bit_gtkwave.png)
+
+La captura muestra el intervalo 80–104 ns con el marcador a los 86 ns (`A = 5`, `B = 6`): `x3 = x2 = 1`, `AND11 = 1` y `secondStage4 = 1`. A los 101 ns (`6` frente a `5`) se ve el caso simétrico en `secondStage3`.
 
 El vector `(A, B)` se aplica a los `n = 16·A + B` ns. Añade `A` y `B` en hexadecimal y las tres salidas. Desde `uut`, añade `x3`…`x0`, `AND31`, `AND30`, `AND21` y `secondStage1`…`secondStage6`.
 
