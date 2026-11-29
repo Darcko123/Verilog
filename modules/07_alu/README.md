@@ -97,30 +97,13 @@ CarryOrBorrow = s₁ ? 0 : (s₀ ? BorrowOut : CarryOut)
 
 ## Diagrama de bloques
 
-```mermaid
-graph LR
-    A([A]) --> ADD
-    B([B]) --> NOT["~B"]
-    B --> MB{"s₀ ?"}
-    NOT -- B_Complement --> MB
-    MB --> ADD["brent_kung_8bit<br/>adder"]
-    S0([ALU_Sel 0]) -- Cin --> ADD
-    A --> XOR["A ⊕ B"]
-    B --> XOR
-    A --> AND["A · B"]
-    B --> AND
-    ADD -- Sum_out --> MUX{"ALU_Sel"}
-    XOR -- XOR_Result --> MUX
-    AND -- AND_Result --> MUX
-    ADD -- CarryOut --> INV["~"]
-    ADD -- CarryOut --> MC{"ALU_Sel"}
-    INV -- BorrowOut --> MC
-    ZERO([0]) --> MC
-    MUX --> R([ALU_Result])
-    MC --> C([CarryOrBorrow])
-```
+![Ruta de datos de la ALU](../../docs/img/alu.drawio.svg)
 
-Diagrama provisional en Mermaid hasta tener `docs/img/alu.drawio.svg`. El rombo `s₀ ?` es el multiplexor de la expresión `ALU_Sel[0] ? B_Complement : B` escrita en la conexión del puerto `B`. Los dos rombos `ALU_Sel` son el bloque `always @(*)`.
+- El **multiplexor pequeño** de la izquierda es la expresión `ALU_Sel[0] ? B_Complement : B` escrita en la conexión del puerto `B`. Con el mismo bit `ALU_Sel[0]` como `Cin`, el sumador calcula `A + B` o `A + ~B + 1`.
+- Los **dos multiplexores de la derecha** son el bloque `always @(*)`: eligen `ALU_Result` y `CarryOrBorrow` según `ALU_Sel`. `Sum_out` entra por `00` y, con el nombre `Diff_out`, por `01`.
+- Las etiquetas azules son conexiones a `ALU_Sel`; no se dibujan los cables para no cruzar todo el diagrama.
+
+El archivo `.drawio.svg` se puede abrir y editar en [draw.io](https://app.diagrams.net/).
 
 ## Teoría de Verilog
 
@@ -241,6 +224,10 @@ gtkwave build/alu_tb.vcd
 El testbench imprime `PASS` si los 11 casos dan el resultado y el acarreo/préstamo esperados.
 
 ## Qué observar en el VCD
+
+![Captura de GTKWave de alu](../../docs/gtkwave/alu_gtkwave.png)
+
+La captura muestra el intervalo 2–10 ns con el marcador a los 4 ns (`1 − 3`): el sumador recibe `FC` (`~03`) y `Cin = 1`, da `Sum_out = FE` con `CarryOut = 0`, y la ALU señala préstamo.
 
 Añade `A`, `B`, `ALU_Result` en hexadecimal y `ALU_Sel`, `CarryOrBorrow` en binario. Desde `uut`, añade `B_Complement`, `Sum_out`, `CarryOut` y `BorrowOut`, y desde `uut.adder`, `B` y `Cin`, para ver qué recibe el sumador.
 
