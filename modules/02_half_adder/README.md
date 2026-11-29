@@ -43,15 +43,9 @@ assign c = (a & b);
 
 ## Diagrama de bloques
 
-```mermaid
-graph LR
-    a([a]) --> XOR["^ XOR"]
-    b([b]) --> XOR
-    a --> AND["& AND"]
-    b --> AND
-    XOR --> s([s])
-    AND --> c([c])
-```
+![Semisumador: una XOR para s y una AND para c](../../docs/img/half_adder.drawio.svg)
+
+Las dos puertas comparten las entradas `a` y `b` (los puntos marcan dónde se reparte la señal). El archivo `.drawio.svg` se puede abrir y editar en [draw.io](https://app.diagrams.net/).
 
 ## Teoría de Verilog
 
@@ -131,6 +125,10 @@ gtkwave build/half_adder_tb.vcd    # abre las ondas
 El testbench recorre las 4 combinaciones de `a1` y `b1`, espera 10 ns en cada una y compara `s1` con `a1 ^ b1` y `c1` con `a1 & b1`. Imprime `PASS` si las 8 comprobaciones coinciden.
 
 ## Qué observar en el VCD
+
+![Captura de GTKWave de half_adder](../../docs/gtkwave/half_adder_gtkwave.png)
+
+La captura muestra la simulación completa (0–40 ns) con el marcador a los 30 ns, donde `s1` baja y `c1` sube a la vez.
 
 Añade `half_adder_tb.a1`, `b1`, `s1` y `c1` en GTKWave:
 
