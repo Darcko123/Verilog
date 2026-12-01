@@ -1,0 +1,20 @@
+# blinky: reloj y 1 LED. Líneas copiadas de ../mimas.ucf (ahí están las fuentes).
+# Banco 0 a 3.3 V (puente GS2 en 1-2): LVCMOS33.
+
+# Reloj: 100 MHz en un pin de reloj global
+NET "clk" LOC = P126;
+NET "clk" IOSTANDARD = LVCMOS33;
+NET "clk" TNM_NET = "clk";
+TIMESPEC TS_clk = PERIOD "clk" 10 ns HIGH 50 %;
+
+# Salida: LED0 (activo a nivel alto). El puerto es de 1 bit: "led", no "led<0>"
+NET "led1" LOC = P119;
+NET "led1" IOSTANDARD = LVCMOS33;
+
+# PlanAhead Generated physical constraints 
+
+NET "led2" LOC = P118;
+
+# PlanAhead Generated IO constraints 
+
+NET "led2" IOSTANDARD = LVCMOS33;
