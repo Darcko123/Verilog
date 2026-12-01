@@ -12,6 +12,7 @@ Esta carpeta lleva a una placa real los módulos que en [`modules/`](../modules/
 |---|---------|------------|-----------|
 | 01 | [led_pattern](01_led_pattern/) | Primer UCF: un patrón fijo en los 8 LEDs | — |
 | 02 | [full_adder_top](02_full_adder_top/) | Primeras entradas: pulsadores activos a nivel bajo, `PULLUP`, *wrapper* de placa | [`full_adder`](../modules/03_full_adder/) |
+| 03 | [blinky](03_blinky/) | Reloj de 100 MHz, `PERIOD` y Timing Report, `parameter`, pulso de habilitación en lugar de un reloj derivado | — |
 
 Todos los pines de la placa están en [mimas.ucf](mimas.ucf), comentados con su fuente; cada ejemplo copia de ahí solo los que usa (§3).
 
