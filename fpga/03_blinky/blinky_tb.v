@@ -5,11 +5,12 @@ module blinky_tb;
     localparam DIVISOR = 4;  // en la placa son 50_000_000: aquí bastan 4 ciclos
 
     reg  clk = 0;
-    wire led;
+    wire led1;
+    wire led2;
     integer errors = 0;
     integer k;               // ciclo actual: número de flancos de subida ya pasados
 
-    blinky #(.DIVISOR(DIVISOR)) uut (.clk(clk), .led(led));
+    blinky #(.DIVISOR(DIVISOR)) uut (.clk(clk), .led1(led1), .led2(led2));
 
     always #5 clk = ~clk;
 
@@ -25,9 +26,11 @@ module blinky_tb;
         // Se mira en el flanco de bajada; el primero llega en el ciclo 1
         for (k = 1; k <= 8 * DIVISOR; k = k + 1) begin
             @(negedge clk);
-            if (led !== (k / DIVISOR) % 2) begin
-                $display("ERROR: ciclo %0d: se esperaba led=%0d, se obtuvo %b",
-                         k, (k / DIVISOR) % 2, led);
+            if (led1 !== (k / DIVISOR) % 2) begin
+                $display("ERROR: ciclo %0d: se esperaba led1=%0d, se obtuvo %b",
+                         k, (k / DIVISOR) % 2, led1);
+                $display("ERROR: ciclo %0d: se esperaba led2=%0d, se obtuvo %b",
+                         k, (k / DIVISOR) % 2, led2);
                 errors = errors + 1;
             end
         end
