@@ -73,7 +73,7 @@ initial uut.pc.q = 8'd0;
 
 `uut.pc.q` es una **referencia jerárquica**: el nombre del módulo bajo prueba (`uut`), la instancia dentro de él (`pc`) y la señal (`q`), separados por puntos. Solo se puede usar en simulación; el sintetizador no la admite. Sin esa línea, el TB da `FAIL: 1200 errores`: `led` vale `x` todo el rato.
 
-La consecuencia práctica es que **el contador solo vuelve a `0` reconfigurando la FPGA** (apagando y encendiendo, o volviendo a cargar el `.bin`). Un reset de verdad llegará con un pulsador en `05_button_counter`.
+La consecuencia práctica es que **el contador solo vuelve a `0` reconfigurando la FPGA** (apagando y encendiendo, o volviendo a cargar el `.bin`). Un reset de verdad llega con un pulsador en [05_button_counter](../05_button_counter/).
 
 ### Dónde encuentra cada herramienta los módulos
 
@@ -141,7 +141,16 @@ Found 8-bit adder for signal <q[7]_GND_3_o_add_1_OUT> created at line 14.
 
 `count` mide 25 bits y no 26 como en `blinky`, porque `$clog2(25_000_000) = 25`. Son 33 flip-flops (25 + 8), 74 LUT, 9 IOB (el reloj y 8 LEDs) y un `BUFG`, y una sola fila en *Clock Information*: `clk | BUFGP`.
 
-**Place & Route / Timing Report**: debe terminar con `All constraints were met.`, como en [03_blinky](../03_blinky/README.md#qué-mirar-en-los-informes): el camino más largo es el del contador de 25 bits, sin nada nuevo, y el `PERIOD` de 10 ns sobra.
+**Map**: 33 *Slice Registers*, 74 *Slice LUTs* en 21 *slices* ocupados, 9 IOB y 1 `BUFG`. Sin avisos.
+
+**Place & Route / Timing Report**: termina con `All constraints were met.`, como en [03_blinky](../03_blinky/README.md#qué-mirar-en-los-informes). En la tabla de restricciones de PAR:
+
+```
+TS_clk = PERIOD TIMEGRP "clk" 10 ns HIGH  | SETUP |  5.851ns|  4.149ns| 0| 0
+50%                                       | HOLD  |  0.447ns|          | 0| 0
+```
+
+El camino más largo es el del contador de 25 bits y tarda 4,149 ns: sobran 5,851 ns de los 10 del `PERIOD`. Es casi lo mismo que en `blinky` (3,797 ns con 26 bits): el contador de 8 bits de `program_counter` es más corto y no cuenta.
 
 **Pinout Report**: `clk` en P126 como `INPUT` y los 8 `led<i>` como `OUTPUT`, todos `LVCMOS33` y `LOCATED`. Los pulsadores (P124, P123, P121, P120) aparecen como `UNUSED`.
 
@@ -156,6 +165,8 @@ python3 ~/herramientas/mimas/mimasconfig.py /dev/ttyACM0 build/ise/program_count
 ### Qué se debe ver
 
 Los LEDs cuentan en binario desde `0000_0000`, LED0 a la derecha, y a las 256 cuentas (64 s) vuelven a empezar. Para comprobar la frecuencia, **cronometra una vuelta**: LED7 se enciende a los 32 s y se apaga a los 64 s, cuando todos los LEDs vuelven a `0`. Si no sale 64 s, ajusta `DIVISOR` como en [03_blinky](../03_blinky/README.md#qué-se-debe-ver): `DIVISOR_nuevo = 25_000_000 × 64 / t`.
+
+Probado en la placa (proyecto `build/ise/ProgramCounter/`).
 
 Para comprobar la dirección del bus, vigila que LED0 sea el más rápido: si el más rápido fuera LED7, los LEDs estarían cruzados.
 
