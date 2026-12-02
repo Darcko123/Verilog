@@ -22,15 +22,19 @@ module blinky_tb;
     end
 
     initial begin
-        // led empieza en 0 y cambia cada DIVISOR ciclos: 0000 1111 0000 ...
+        // led1 empieza en 0 y cambia cada DIVISOR ciclos: 0000 1111 0000 ...
+        // led2 hace lo contrario: 1111 0000 1111 ...
         // Se mira en el flanco de bajada; el primero llega en el ciclo 1
         for (k = 1; k <= 8 * DIVISOR; k = k + 1) begin
             @(negedge clk);
             if (led1 !== (k / DIVISOR) % 2) begin
                 $display("ERROR: ciclo %0d: se esperaba led1=%0d, se obtuvo %b",
                          k, (k / DIVISOR) % 2, led1);
+                errors = errors + 1;
+            end
+            if (led2 !== 1 - (k / DIVISOR) % 2) begin
                 $display("ERROR: ciclo %0d: se esperaba led2=%0d, se obtuvo %b",
-                         k, (k / DIVISOR) % 2, led2);
+                         k, 1 - (k / DIVISOR) % 2, led2);
                 errors = errors + 1;
             end
         end
