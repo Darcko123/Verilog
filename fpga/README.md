@@ -14,6 +14,7 @@ Esta carpeta lleva a una placa real los módulos que en [`modules/`](../modules/
 | 02 | [full_adder_top](02_full_adder_top/) | Primeras entradas: pulsadores activos a nivel bajo, `PULLUP`, *wrapper* de placa | [`full_adder`](../modules/03_full_adder/) |
 | 03 | [blinky](03_blinky/) | Reloj de 100 MHz, `PERIOD` y Timing Report, `parameter`, pulso de habilitación en lugar de un reloj derivado | — |
 | 04 | [program_counter_top](04_program_counter_top/) | Un módulo de `modules/` con reloj lento: `tick_generator` como habilitación, valor de arranque de un registro sin reset | [`program_counter`](../modules/09_program_counter/), `tick_generator` de 03 |
+| 05 | [button_counter](05_button_counter/) | Pulsadores con reloj: sincronizador, antirrebote, detección de flanco; crudo frente a filtrado en la misma placa | [`program_counter`](../modules/09_program_counter/) |
 
 Todos los pines de la placa están en [mimas.ucf](mimas.ucf), comentados con su fuente; cada ejemplo copia de ahí solo los que usa (§3).
 
