@@ -3,7 +3,7 @@
 // antes de entrar al sumador. Los LEDs 7..5 repiten las entradas y los
 // LEDs 1..0 muestran el resultado {cout, s}.
 module full_adder_top (
-    input  wire [2:0] sw,    // SW2 = a, SW1 = b, SW0 = cin
+    input  wire [2:0] sw,    // SW3 = a, SW2 = b, SW1 = cin
     output wire [7:0] led
 );
 

@@ -19,10 +19,10 @@ LED:  7    6    5    4  3  2    1     0
 
 | Puerto | Dirección | Ancho | Descripción |
 |--------|-----------|-------|-------------|
-| `sw`   | `input`   | 3 bits | Pulsadores, activos a nivel bajo: `sw[2]` = `a` (SW2), `sw[1]` = `b` (SW1), `sw[0]` = `cin` (SW0) |
+| `sw`   | `input`   | 3 bits | Pulsadores, activos a nivel bajo: `sw[2]` = `a` (SW3), `sw[1]` = `b` (SW2), `sw[0]` = `cin` (SW1) |
 | `led`  | `output`  | 8 bits | `led[7:5]` = entradas, `led[4:2]` = `0`, `led[1:0]` = `{cout, s}` |
 
-SW3 no se usa: no está en los puertos ni en el UCF.
+SW0 no se usa: no está en los puertos ni en el UCF.
 
 ## Tabla de verdad en la placa
 
@@ -31,13 +31,13 @@ Es la [tabla de `full_adder`](../../modules/03_full_adder/README.md#full_adder) 
 | Pulsas | LED7 a | LED6 b | LED5 cin | LED1 cout | LED0 s | a + b + cin |
 |--------|--------|--------|----------|-----------|--------|-------------|
 | nada          | ○ | ○ | ○ | ○ | ○ | 0 |
-| SW0           | ○ | ○ | ● | ○ | ● | 1 |
-| SW1           | ○ | ● | ○ | ○ | ● | 1 |
-| SW1 + SW0     | ○ | ● | ● | ● | ○ | 2 |
-| SW2           | ● | ○ | ○ | ○ | ● | 1 |
-| SW2 + SW0     | ● | ○ | ● | ● | ○ | 2 |
-| SW2 + SW1     | ● | ● | ○ | ● | ○ | 2 |
-| SW2 + SW1 + SW0 | ● | ● | ● | ● | ● | 3 |
+| SW1           | ○ | ○ | ● | ○ | ● | 1 |
+| SW2           | ○ | ● | ○ | ○ | ● | 1 |
+| SW2 + SW1     | ○ | ● | ● | ● | ○ | 2 |
+| SW3           | ● | ○ | ○ | ○ | ● | 1 |
+| SW3 + SW1     | ● | ○ | ● | ● | ○ | 2 |
+| SW3 + SW2     | ● | ● | ○ | ● | ○ | 2 |
+| SW3 + SW2 + SW1 | ● | ● | ● | ● | ● | 3 |
 
 Los pulsadores son momentáneos: hay que **mantenerlos pulsados** mientras se lee la fila.
 
@@ -116,9 +116,9 @@ En GTKWave, añade `abc`, `uut.sw`, `uut.pressed` y `led` en binario: `sw` es si
 [full_adder_top.ucf](full_adder_top.ucf) tiene 3 pulsadores y 8 LEDs, copiados de [mimas.ucf](../mimas.ucf) con la [plantilla de la guía](../README.md#33-estructura-del-ucf-de-cada-ejemplo). También se puede generar de forma interactiva con PlanAhead ([§3.2](../README.md#32-generar-el-ucf-de-forma-interactiva-planahead)):
 
 ```
-NET "sw<0>" LOC = P124 | IOSTANDARD = LVCMOS33 | PULLUP;
-NET "sw<1>" LOC = P123 | IOSTANDARD = LVCMOS33 | PULLUP;
-NET "sw<2>" LOC = P121 | IOSTANDARD = LVCMOS33 | PULLUP;
+NET "sw<0>" LOC = P123 | IOSTANDARD = LVCMOS33 | PULLUP;
+NET "sw<1>" LOC = P121 | IOSTANDARD = LVCMOS33 | PULLUP;
+NET "sw<2>" LOC = P120 | IOSTANDARD = LVCMOS33 | PULLUP;
 
 NET "led<0>" LOC = P119 | IOSTANDARD = LVCMOS33;
 ...
@@ -143,12 +143,12 @@ El `PULLUP` es obligatorio: la placa no tiene resistencia de *pull-up*, y sin el
 
 ```
 |P119 |led<0> |IOB |IO_L63P_SCP7_0   |OUTPUT |LVCMOS33 |0 |12 |SLOW |       |...|LOCATED |
-|P121 |sw<2>  |IOB |IO_L62P_0        |INPUT  |LVCMOS33 |0 |   |     |PULLUP |...|LOCATED |
-|P123 |sw<1>  |IOB |IO_L37N_GCLK12_0 |INPUT  |LVCMOS33 |0 |   |     |PULLUP |...|LOCATED |
-|P124 |sw<0>  |IOB |IO_L37P_GCLK13_0 |INPUT  |LVCMOS33 |0 |   |     |PULLUP |...|LOCATED |
+|P120 |sw<2>  |IOB |IO_L62N_VREF_0   |INPUT  |LVCMOS33 |0 |   |     |PULLUP |...|LOCATED |
+|P121 |sw<1>  |IOB |IO_L62P_0        |INPUT  |LVCMOS33 |0 |   |     |PULLUP |...|LOCATED |
+|P123 |sw<0>  |IOB |IO_L37N_GCLK12_0 |INPUT  |LVCMOS33 |0 |   |     |PULLUP |...|LOCATED |
 ```
 
-P120 (SW3) aparece como `UNUSED`, igual que P126 (el reloj), porque este diseño no los usa.
+P124 (SW0) aparece como `UNUSED`, igual que P126 (el reloj), porque este diseño no los usa.
 
 ### Programar
 
@@ -168,4 +168,4 @@ Sin pulsar nada, **todos los LEDs apagados**. Recorre la [tabla de verdad](#tabl
 | En reposo, LED7..5 y LED0 o LED1 encendidos; se apagan al pulsar | Falta la inversión: el diseño trata `sw` como activo a nivel alto |
 | LEDs que parpadean o cambian al acercar el dedo, sin pulsar | Falta `PULLUP` en el UCF: el pin queda flotando |
 | Un pulsador enciende el LED de otro | `LOC` cruzados entre `sw<i>`: revisa el Pinout Report contra el UCF |
-| `cout` y `s` intercambiados (SW0 enciende LED1) | Las conexiones `.s()` y `.cout()` del *wrapper* están cruzadas; el TB lo detecta |
+| `cout` y `s` intercambiados (SW1 enciende LED1) | Las conexiones `.s()` y `.cout()` del *wrapper* están cruzadas; el TB lo detecta |
