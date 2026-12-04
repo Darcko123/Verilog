@@ -107,6 +107,10 @@ Los módulos sin flechas no instancian a ningún otro. `full_adder` escribe sus 
 
 Cada comando compila el testbench con sus dependencias, lo ejecuta, imprime `PASS` y genera `build/<modulo>_tb.vcd`. Para verlo: `gtkwave build/<modulo>_tb.vcd`.
 
+## En la placa: FPGA
+
+La carpeta [fpga/](fpga/) lleva estos módulos a una placa real, la **Numato Lab Mimas Spartan 6** (Xilinx XC6SLX9): instalación de ISE, flujo de síntesis e implementación, restricciones de pines (UCF) y ejemplos tema a tema, desde un patrón fijo en los LEDs hasta un contador con pulsadores y antirrebote. Sus testbenches pasan por el mismo `make test`. Empieza por la [guía FPGA](fpga/README.md).
+
 ## Requisitos
 
 - [Icarus Verilog](https://steveicarus.github.io/iverilog/): proporciona `iverilog` (compilador) y `vvp` (simulador).
@@ -192,6 +196,9 @@ Un testbench correcto imprime exactamente `PASS`. Si imprime `FAIL: <n> errores`
 │   ├── img/        # diagramas de bloques (.drawio.svg, editables en draw.io)
 │   ├── gtkwave/    # capturas de GTKWave (.png)
 │   └── vcd/        # VCD de demostración versionados
+├── fpga/                             # guía y ejemplos para la Mimas Spartan 6
+│   ├── mimas.ucf                     # todos los pines de la placa
+│   └── 01_led_pattern/ … 05_button_counter/
 ├── modules/
 │   ├── 00_hello/
 │   ├── 01_nand_gate/
