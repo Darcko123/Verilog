@@ -15,6 +15,7 @@ Esta carpeta lleva a una placa real los módulos que en [`modules/`](../modules/
 | 03 | [blinky](03_blinky/) | Reloj de 100 MHz, `PERIOD` y Timing Report, `parameter`, pulso de habilitación en lugar de un reloj derivado | — |
 | 04 | [program_counter_top](04_program_counter_top/) | Un módulo de `modules/` con reloj lento: `tick_generator` como habilitación, valor de arranque de un registro sin reset | [`program_counter`](../modules/09_program_counter/), `tick_generator` de 03 |
 | 05 | [button_counter](05_button_counter/) | Pulsadores con reloj: sincronizador, antirrebote, detección de flanco; crudo frente a filtrado en la misma placa | [`program_counter`](../modules/09_program_counter/) |
+| 06 | [seg7_digits](06_seg7_digits/) | Primer periférico externo (display de 7 segmentos en la cabecera P1): `case` como tabla de verdad, `default` contra el latch, cableado y resistencias | `tick_generator` de 03 |
 
 Todos los pines de la placa están en [mimas.ucf](mimas.ucf), comentados con su fuente; cada ejemplo copia de ahí solo los que usa (§3).
 
