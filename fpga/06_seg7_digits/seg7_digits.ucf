@@ -1,0 +1,24 @@
+# seg7_digits: reloj, 4 LEDs y un display de 7 segmentos en la cabecera P1.
+# Líneas copiadas de ../mimas.ucf (ahí están las fuentes).
+# Banco 0 a 3.3 V (puente GS2 en 1-2): LVCMOS33.
+
+# Reloj: 100 MHz en un pin de reloj global
+NET "clk" LOC = P126 | IOSTANDARD = LVCMOS33;
+NET "clk" TNM_NET = "clk";
+TIMESPEC "TS_clk" = PERIOD "clk" 10 ns HIGH 50%;
+
+# Salidas: LED3..LED0, la cifra en binario (activos a nivel alto)
+NET "led<0>" LOC = P119 | IOSTANDARD = LVCMOS33;
+NET "led<1>" LOC = P118 | IOSTANDARD = LVCMOS33;
+NET "led<2>" LOC = P117 | IOSTANDARD = LVCMOS33;
+NET "led<3>" LOC = P116 | IOSTANDARD = LVCMOS33;
+
+# Salidas: segmentos del display (cátodo común, activos a nivel alto).
+# Patilla de la cabecera P1 según la serigrafía; el común va a P1-40 (GND).
+NET "seg<0>" LOC = P131 | IOSTANDARD = LVCMOS33;   # a  P1-38
+NET "seg<1>" LOC = P132 | IOSTANDARD = LVCMOS33;   # b  P1-37
+NET "seg<2>" LOC = P133 | IOSTANDARD = LVCMOS33;   # c  P1-36
+NET "seg<3>" LOC = P134 | IOSTANDARD = LVCMOS33;   # d  P1-35
+NET "seg<4>" LOC = P137 | IOSTANDARD = LVCMOS33;   # e  P1-34
+NET "seg<5>" LOC = P138 | IOSTANDARD = LVCMOS33;   # f  P1-33
+NET "seg<6>" LOC = P139 | IOSTANDARD = LVCMOS33;   # g  P1-32
