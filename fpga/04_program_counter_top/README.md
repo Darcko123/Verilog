@@ -47,7 +47,7 @@ flowchart LR
 
 Las formas redondeadas son los puertos del *top* (los pines de la placa); las cajas son las instancias, con su tipo y su nombre en el `.v`. `· 8` indica un bus de 8 bits.
 
-Los dos bloques van con el **mismo** reloj: `tick` entra por `enable`, así que es una habilitación y no un reloj ([por qué](../03_blinky/README.md#pulso-de-habilitación-no-un-reloj-más-lento)). `load` está fijo a `1'b0`, así que `dato` no se usa y el contador solo cuenta. El interior de cada bloque está en su propio README: [`tick_generator`](../03_blinky/README.md#diagrama-de-bloques) y [`program_counter`](../../modules/09_program_counter/README.md#diagrama-de-bloques).
+Los dos bloques van con el **mismo** reloj: `tick` entra por `enable`, así que es una habilitación y no un reloj ([por qué](../03_blinky/README.md#pulso-de-habilitación-no-un-reloj-más-lento)). `load` está fijo a `1'b0`, así que `dato` no se usa y el contador solo cuenta. El interior de cada bloque está en su propio README: [`tick_generator`](../03_blinky/README.md#interior-de-tick_generator) y [`program_counter`](../../modules/09_program_counter/README.md#diagrama-de-bloques).
 
 ## Teoría de Verilog
 
