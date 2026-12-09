@@ -30,6 +30,22 @@ Un patrón como `1010_0101` no serviría para lo primero: leído al revés da lo
 
 Los LEDs de la placa son activos a **nivel alto** (pin → 330 Ω → LED → GND), así que un `1` enciende.
 
+## Diagrama de bloques
+
+```mermaid
+flowchart LR
+    subgraph top["led_pattern"]
+        vcc["VCC<br/>1'b1"]
+        gnd["GND<br/>1'b0"]
+    end
+    vcc --> l7(["led[7]"])
+    vcc --> l1(["led[1]"])
+    vcc --> l0(["led[0]"])
+    gnd -->|"· 5"| l62(["led[6:2]"])
+```
+
+Las formas redondeadas son los puertos del *top* (los pines de la placa); `· 5` indica un bus de 5 bits. Dentro del módulo no hay ninguna puerta: cada bit de `led` va directo a `VCC` o a `GND`, que son justo los 2 BELS del [informe de XST](#una-constante-no-gasta-lógica).
+
 ## Teoría de Verilog
 
 El código solo usa lo visto en [00_hello](../../modules/00_hello/README.md#teoría-de-verilog) (`assign`), [02_half_adder](../../modules/02_half_adder/README.md#literales-con-tamaño) (literales con tamaño y `_`) y [03_full_adder](../../modules/03_full_adder/README.md#vectores-buses) (vectores). Lo nuevo es qué significa ese código cuando el destino es una FPGA.
