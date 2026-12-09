@@ -4,6 +4,8 @@
 
 `button_counter` cuenta pulsaciones en los 8 LEDs: SW0 suma 1, SW1 vuelve a 0 y, mientras se mantiene SW2, SW0 se cuenta **sin antirrebote**. Así se ven en la misma placa el problema y la solución.
 
+Llévalo al display → [07_counter_display](../07_counter_display/): el mismo contador en decimal en un display de 7 segmentos.
+
 Un pulsador tiene dos problemas que los interruptores de la simulación no tienen:
 
 1. **Rebota.** Los contactos metálicos chocan y se separan varias veces antes de quedarse cerrados, durante unos milisegundos. A 100 MHz cada rebote dura miles de ciclos, así que el diseño ve varias pulsaciones donde hubo una:
