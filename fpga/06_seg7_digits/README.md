@@ -27,23 +27,34 @@ La carpeta tiene dos módulos:
 
 `seg7_decoder` lo reutiliza `07_counter_display`.
 
-```
-            ┌──────────────────────── seg7_digits ─────────────────────────┐
-            │  ┌ tick_generator ┐  tick  ┌──────────────────┐   digit      │
- clk ───────┼─►│ D = 100 000 000├───────►│ if (tick) digit  ├──┬──────────┼──► led[3:0]
- (100 MHz)  │  └────────────────┘        │  9 → 0, si no +1 │  │ ┌──────┐ │
-            │                            └──────────────────┘  └►│ seg7_├─┼──► seg[6:0]
-            │                                                    │ dec. │ │   (cabecera P1)
-            │                                                    └──────┘ │
-            └──────────────────────────────────────────────────────────────┘
-```
-
 | Puerto / parámetro | Tipo | Descripción |
 |--------------------|------|-------------|
 | `DIVISOR` | `parameter` | Ciclos por cifra. Por defecto `100_000_000`: 1 s a 100 MHz |
 | `clk` | `input` | Reloj de la placa, 100 MHz en P126 |
 | `led` | `output`, 4 bits | La cifra en binario: `led[0]` = LED0 |
 | `seg` | `output`, 7 bits | Segmentos `a`–`g`, activos a nivel alto, en la cabecera P1 |
+
+## Diagrama de bloques
+
+```mermaid
+flowchart LR
+    clk(["clk<br/>100 MHz"])
+    subgraph top["seg7_digits"]
+        tg["tick_generator tg<br/>DIVISOR = 100 000 000"]
+        cnt["registro digit<br/>contador módulo 10<br/>9 → 0, si no + 1"]
+        dec["seg7_decoder dec"]
+        tg -->|"tick → enable"| cnt
+        cnt -->|"digit · 4"| dec
+    end
+    clk --> tg
+    clk --> cnt
+    cnt -->|"digit · 4"| led(["led[3:0]"])
+    dec -->|"seg · 7"| seg(["seg[6:0]"])
+```
+
+Las formas redondeadas son los puertos del *top*; las cajas son las dos instancias y el registro `digit` del `always`. `tick` es una habilitación, como en [03](../03_blinky/README.md#pulso-de-habilitación-no-un-reloj-más-lento): `digit` va con el mismo reloj de 100 MHz y solo avanza cuando `tick = 1`.
+
+`seg7_decoder` es **combinacional**: no recibe `clk`, y `seg` cambia en cuanto cambia `digit`. `led[3:0]` es el mismo `digit` sin decodificar (`assign led = digit`). El interior de `tick_generator` está en [03](../03_blinky/README.md#interior-de-tick_generator).
 
 ## Teoría de Verilog
 
