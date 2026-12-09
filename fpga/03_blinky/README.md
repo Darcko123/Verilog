@@ -13,20 +13,6 @@ La carpeta tiene dos módulos:
 
 `tick_generator` se queda en esta carpeta, pero lo reutilizan los ejemplos siguientes: `04_program_counter_top` lo usará para que el contador avance a un ritmo visible.
 
-```
-            ┌──────────────────────── blinky ────────────────────────┐
-            │   ┌── tick_generator ──┐        ┌─────────────────┐    │
- clk ───────┼──►│ count = 0 … D-1    │  tick  │ if (tick)       │    │
- (100 MHz)  │   │ tick = (count==D-1)├───────►│  led1 <= ~led1; ├────┼──► led1
-            │   │                    │        │  led2 <= ~led2; ├────┼──► led2
-            │   └────────▲───────────┘        └────────▲────────┘    │
-            │            └──────────── clk ────────────┘             │
-            └────────────────────────────────────────────────────────┘
-                  D = DIVISOR; los dos bloques van con el mismo clk
-```
-
-**Todos los flip-flops del diseño van con el mismo reloj de 100 MHz.** `tick` no es un reloj, es una **habilitación**: los flip-flops de `led1` y `led2` solo cargan su valor invertido en el flanco en el que `tick = 1`, una vez cada `DIVISOR` ciclos.
-
 Puertos de `tick_generator`:
 
 | Puerto / parámetro | Tipo | Descripción |
@@ -43,6 +29,61 @@ Puertos de `blinky`:
 | `clk` | `input` | Reloj de la placa, 100 MHz en P126 |
 | `led1` | `output` | LED0. Empieza apagado |
 | `led2` | `output` | LED1. Empieza encendido: es siempre el opuesto de `led1` |
+
+## Diagrama de bloques
+
+### `blinky`
+
+```mermaid
+flowchart LR
+    clk(["clk<br/>100 MHz"])
+    subgraph top["blinky"]
+        tg["tick_generator tg<br/>DIVISOR = 50 000 000"]
+        ff1["registro led1<br/>valor inicial 0"]
+        ff2["registro led2<br/>valor inicial 1"]
+        n1["NOT"]
+        n2["NOT"]
+        tg -->|"tick → enable"| ff1
+        tg -->|"tick → enable"| ff2
+        ff1 --> n1
+        n1 -->|"~led1 → D"| ff1
+        ff2 --> n2
+        n2 -->|"~led2 → D"| ff2
+    end
+    clk --> tg
+    clk --> ff1
+    clk --> ff2
+    ff1 --> led1(["led1"])
+    ff2 --> led2(["led2"])
+```
+
+Las formas redondeadas son los puertos del *top*; las cajas son la instancia `tg` y los dos flip-flops que describe el `always` de [blinky.v](blinky.v). Cada flip-flop se realimenta a través de un inversor, y su `enable` es `tick`.
+
+**Todos los flip-flops del diseño van con el mismo reloj de 100 MHz.** `tick` no es un reloj, es una **habilitación**: los flip-flops de `led1` y `led2` solo cargan su valor invertido en el flanco en el que `tick = 1`, una vez cada `DIVISOR` ciclos. En la síntesis, XST se da cuenta de que `led2` es siempre `~led1` y deja un solo flip-flop ([informes](#qué-mirar-en-los-informes)).
+
+### Interior de `tick_generator`
+
+```mermaid
+flowchart LR
+    clk(["clk"])
+    subgraph tgen["tick_generator"]
+        cnt["registro count<br/>valor inicial 0"]
+        inc["+ 1"]
+        cmp["== DIVISOR − 1"]
+        z["0"]
+        mux["MUX"]
+        cnt -->|"count · W"| inc
+        cnt -->|"count · W"| cmp
+        inc -->|"count + 1 (sel = 0)"| mux
+        z -->|"sel = 1"| mux
+        cmp -->|"tick → sel"| mux
+        mux -->|"· W → D"| cnt
+    end
+    clk --> cnt
+    cmp -->|tick| tick(["tick"])
+```
+
+`W = $clog2(DIVISOR)` bits: 26 con el `DIVISOR` de `blinky` ([por qué](#clog2-el-ancho-del-contador-sale-del-parámetro)). El multiplexor es el `if (tick) … else …` del `always`: `count` sube de uno en uno hasta que el comparador da `tick = 1`, y en el flanco siguiente vuelve a 0. `tick` es combinacional, sale del comparador, y solo dura el ciclo en el que `count = DIVISOR − 1`.
 
 ## Teoría de Verilog
 
