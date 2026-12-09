@@ -25,20 +25,6 @@ El ejemplo resuelve cada problema con una pieza:
 - [`debounce`](debounce.v): **sincronizador** de dos flip-flops (asincronía) y **contador de estabilidad** (rebotes). Su salida solo cambia cuando la entrada lleva `STABLE_CYCLES` ciclos seguidos con el mismo valor nuevo.
 - **Detector de flanco**: convierte el nivel filtrado (`1` mientras está pulsado) en un pulso de un ciclo, que es lo que espera el `enable` de [`program_counter`](../../modules/09_program_counter/).
 
-```
-                 ┌────────────────────── button_counter ──────────────────────┐
- btn_inc ──►inv──┼─┬──► debounce ──► inc_db ──► flanco ──► edge_db ──┐        │
-   (SW0)         │ │                                                 │ 0      │
-                 │ └──► sync 2 FF ──────────► flanco ──► edge_raw ───┤ 1 ┌────┴──────────┐
-                 │                                                   └──►│ enable        │
- btn_raw ──►inv──┼────► debounce ──► raw_mode ───────────────────────────┤ (sel)  q[7:0]─┼──► led[7:0]
-   (SW2)         │                                                      │ program_      │
- btn_clr ──►inv──┼────► debounce ──► clr ──────────────────────────────►│ load  counter │
-   (SW1)         │                                     dato = 0 ───────►│ dato          │
-                 └──────────────────────────────────────────────────────┴───────────────┘
-                          todo con el mismo clk de 100 MHz
-```
-
 | Puerto / parámetro | Tipo | Descripción |
 |--------------------|------|-------------|
 | `STABLE_CYCLES` | `parameter` | Ciclos que la entrada tiene que estar estable. Por defecto `2_000_000`: 20 ms a 100 MHz |
@@ -49,6 +35,85 @@ El ejemplo resuelve cada problema con una pieza:
 | `led` | `output`, 8 bits | Valor del contador: `led[0]` = LED0 = bit menos significativo |
 
 `debounce` tiene un único parámetro, `STABLE_CYCLES`, y dos puertos: `in` (asíncrona, directa del pin) y `out` (sincronizada y filtrada).
+
+## Diagrama de bloques
+
+### `button_counter`
+
+```mermaid
+flowchart LR
+    clk(["clk<br/>100 MHz"])
+    btn_inc(["btn_inc"])
+    btn_raw(["btn_raw"])
+    btn_clr(["btn_clr"])
+    subgraph top["button_counter"]
+        n_inc["NOT"]
+        n_raw["NOT"]
+        n_clr["NOT"]
+        db_inc["debounce db_inc<br/>STABLE_CYCLES = 2 000 000"]
+        sync["registros inc_sync<br/>sincronizador 2 FF"]
+        db_raw["debounce db_raw<br/>STABLE_CYCLES = 2 000 000"]
+        db_clr["debounce db_clr<br/>STABLE_CYCLES = 2 000 000"]
+        ed_db["detector de flanco<br/>registro inc_db_q"]
+        ed_raw["detector de flanco<br/>registro inc_raw_q"]
+        mux["MUX"]
+        pc["program_counter pc"]
+        d0["8'd0"]
+        n_inc -->|"~btn_inc → in"| db_inc
+        n_inc -->|"~btn_inc"| sync
+        n_raw -->|"~btn_raw → in"| db_raw
+        n_clr -->|"~btn_clr → in"| db_clr
+        db_inc -->|inc_db| ed_db
+        sync -->|"inc_sync[1]"| ed_raw
+        ed_db -->|"edge_db (sel = 0)"| mux
+        ed_raw -->|"edge_raw (sel = 1)"| mux
+        db_raw -->|"raw_mode → sel"| mux
+        mux -->|enable| pc
+        db_clr -->|"clr → load"| pc
+        d0 -->|"dato · 8"| pc
+    end
+    btn_inc --> n_inc
+    btn_raw --> n_raw
+    btn_clr --> n_clr
+    clk --> db_inc & db_raw & db_clr & sync & ed_db & ed_raw & pc
+    pc -->|"q · 8"| led(["led[7:0]"])
+```
+
+Las formas redondeadas son los puertos del *top*; las cajas son las instancias, con su tipo y su nombre en el `.v`, y los registros del propio `button_counter`. **Todos los bloques van con el mismo `clk` de 100 MHz.**
+
+SW0 (`btn_inc`) sigue dos caminos: el filtrado, por `db_inc`, y el crudo, que solo pasa por el sincronizador `inc_sync`. Cada camino tiene su detector de flanco: un flip-flop con el nivel del ciclo anterior y una AND, `x & ~x_q` ([detección de flanco](#detección-de-flanco)). El multiplexor es `raw_mode ? edge_raw : edge_db`, y `clr` entra por `load` con `dato` fijo a `8'd0`, así que hace de reset síncrono ([reset con `load`](#reset-con-load)). En la síntesis, XST ve que `inc_sync` es igual al sincronizador de `db_inc` y deja uno solo ([`Xst:2261`](#tres-instancias-del-mismo-módulo)). El interior de [`program_counter`](../../modules/09_program_counter/README.md#diagrama-de-bloques) está en su README, y el de `debounce` en el diagrama de abajo.
+
+### Interior de `debounce`
+
+```mermaid
+flowchart LR
+    clk(["clk"])
+    pin(["in"])
+    subgraph deb["debounce"]
+        s0["registro sync[0]"]
+        s1["registro sync[1]"]
+        neq["sync[1] ≠ out"]
+        cnt["registro count<br/>count + 1 o 0"]
+        full["== STABLE_CYCLES − 1"]
+        and1["AND"]
+        ro["registro out<br/>valor inicial 0"]
+        s0 --> s1
+        s1 -->|"sync[1]"| neq
+        ro -->|out| neq
+        neq -->|"1: cuenta · 0: a 0"| cnt
+        cnt -->|"count · W"| full
+        neq --> and1
+        full --> and1
+        and1 -->|"a 0"| cnt
+        and1 -->|enable| ro
+        s1 -->|"sync[1] → D"| ro
+    end
+    pin --> s0
+    clk --> s0 & s1 & cnt & ro
+    ro --> pout(["out"])
+```
+
+`sync[0]` y `sync[1]` forman el sincronizador ([por qué dos](#sincronizador-dos-flip-flops-seguidos)). Mientras `sync[1]` es igual que `out`, `count` está a 0, y cada rebote lo devuelve a 0. Cuando lleva `STABLE_CYCLES` ciclos seguidos distinto, la AND da `1`: `out` copia `sync[1]` y `count` vuelve a 0 ([contador de estabilidad](#antirrebote-contador-de-estabilidad)). `W = $clog2(STABLE_CYCLES)` bits: 21 con el valor por defecto.
 
 ## Teoría de Verilog
 
