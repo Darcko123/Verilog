@@ -9,19 +9,6 @@
 
 Si `enable` fuera siempre `1`, el contador sumaría 100 millones de veces por segundo y los LEDs se verían todos a media luz. Con `enable = tick`, suma una vez cada `DIVISOR` ciclos, y los LEDs cuentan a un ritmo que se puede seguir con la vista.
 
-```
-        ┌──────────────── program_counter_top ────────────────┐
-        │  ┌── tick_generator ──┐      ┌── program_counter ──┐│
- clk ───┼─►│ count = 0 … D-1    │ tick │ enable   q[7:0]     ││
-(100MHz)│  │ tick = (count==D-1)├─────►│ load = 0 ───────────┼┼──► led[7:0]
-        │  └──────────▲─────────┘      └──────────▲──────────┘│
-        │             └──────────── clk ──────────┘           │
-        └─────────────────────────────────────────────────────┘
-                 D = DIVISOR; los dos bloques van con el mismo clk
-```
-
-Los dos bloques van con el **mismo** reloj: `tick` es una habilitación, no un reloj ([por qué](../03_blinky/README.md#pulso-de-habilitación-no-un-reloj-más-lento)). `load` queda fijo a `0`, así que el contador solo cuenta.
-
 | Puerto / parámetro | Tipo | Descripción |
 |--------------------|------|-------------|
 | `DIVISOR` | `parameter` | Ciclos entre cuentas. Por defecto `25_000_000`: 4 cuentas por segundo |
@@ -40,6 +27,27 @@ A `DIVISOR = 25_000_000` el contador da una vuelta completa (256 cuentas) en 64 
 | LED5 | `q[5]` | 8 s |
 | LED6 | `q[6]` | 16 s |
 | LED7 | `q[7]` | 32 s |
+
+## Diagrama de bloques
+
+```mermaid
+flowchart LR
+    clk(["clk<br/>100 MHz"])
+    subgraph top["program_counter_top"]
+        tg["tick_generator tg<br/>DIVISOR = 25 000 000"]
+        pc["program_counter pc"]
+        l0["1'b0"] -->|load| pc
+        d0["8'd0"] -->|"dato · 8"| pc
+        tg -->|"tick → enable"| pc
+    end
+    clk --> tg
+    clk --> pc
+    pc -->|"q · 8"| led(["led[7:0]"])
+```
+
+Las formas redondeadas son los puertos del *top* (los pines de la placa); las cajas son las instancias, con su tipo y su nombre en el `.v`. `· 8` indica un bus de 8 bits.
+
+Los dos bloques van con el **mismo** reloj: `tick` entra por `enable`, así que es una habilitación y no un reloj ([por qué](../03_blinky/README.md#pulso-de-habilitación-no-un-reloj-más-lento)). `load` está fijo a `1'b0`, así que `dato` no se usa y el contador solo cuenta. El interior de cada bloque está en su propio README: [`tick_generator`](../03_blinky/README.md#diagrama-de-bloques) y [`program_counter`](../../modules/09_program_counter/README.md#diagrama-de-bloques).
 
 ## Teoría de Verilog
 
