@@ -1,0 +1,26 @@
+# program_counter_top: reloj y 8 LEDs. Líneas copiadas de ../mimas.ucf (ahí están las fuentes).
+# Banco 0 a 3.3 V (puente GS2 en 1-2): LVCMOS33.
+
+# Reloj: 100 MHz en un pin de reloj global
+NET "clk" LOC = P126;
+NET "clk" IOSTANDARD = LVCMOS33;
+NET "clk" TNM_NET = "clk";
+TIMESPEC TS_clk = PERIOD "clk" 10 ns HIGH 50 %;
+
+# Salidas: LEDs (activos a nivel alto)
+NET "led[0]" LOC = P119;
+NET "led[0]" IOSTANDARD = LVCMOS33;
+NET "led[1]" LOC = P118;
+NET "led[1]" IOSTANDARD = LVCMOS33;
+NET "led[2]" LOC = P117;
+NET "led[2]" IOSTANDARD = LVCMOS33;
+NET "led[3]" LOC = P116;
+NET "led[3]" IOSTANDARD = LVCMOS33;
+NET "led[4]" LOC = P115;
+NET "led[4]" IOSTANDARD = LVCMOS33;
+NET "led[5]" LOC = P114;
+NET "led[5]" IOSTANDARD = LVCMOS33;
+NET "led[6]" LOC = P112;
+NET "led[6]" IOSTANDARD = LVCMOS33;
+NET "led[7]" LOC = P111;
+NET "led[7]" IOSTANDARD = LVCMOS33;

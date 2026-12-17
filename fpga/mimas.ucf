@@ -1,0 +1,59 @@
+# UCF maestro de la Numato Lab Mimas Spartan 6 (XC6SLX9-2TQG144C).
+#
+# Es la única fuente de verdad de los pines de la placa. Cada ejemplo copia
+# a su propio .ucf solo las líneas que usa: ISE da error si el UCF nombra una
+# red que no existe en el diseño.
+#
+# Fuentes:
+#   [Esq] Numato, MimasSpartan6ModuleSch.pdf (KiCad, 3 dic 2013), hojas 4/5 y 5/5.
+#   [Doc] Numato, docs.numato.com/docs/mimas-spartan-6-fpga-development-board
+#         (18 feb 2016), sección indicada.
+#
+# Tensión de E/S: los bancos 0, 1 y 3 van a VCCIO, que fija el puente de
+# soldadura GS2: 1-2 = 3.3 V, 2-3 = 2.5 V [Esq 5/5]. Reloj, LEDs y pulsadores
+# están en el banco 0. Con GS2 en 1-2 (comprobado en la placa): LVCMOS33.
+
+# --- Reloj ------------------------------------------------------------------
+# Oscilador FXO-HC536R de 100 MHz -> P126 (IO_L36N_GCLK14_0, entrada de reloj
+# global) [Esq 5/5; Doc §8].
+NET "clk" LOC = P126 | IOSTANDARD = LVCMOS33;
+NET "clk" TNM_NET = "clk";
+TIMESPEC "TS_clk" = PERIOD "clk" 10 ns HIGH 50%;
+
+# --- LEDs -------------------------------------------------------------------
+# 8 LEDs activos a nivel alto: pin -> 330 ohm -> ánodo, cátodo a GND [Esq 4/5, 5/5].
+NET "led<0>" LOC = P119 | IOSTANDARD = LVCMOS33;
+NET "led<1>" LOC = P118 | IOSTANDARD = LVCMOS33;
+NET "led<2>" LOC = P117 | IOSTANDARD = LVCMOS33;
+NET "led<3>" LOC = P116 | IOSTANDARD = LVCMOS33;
+NET "led<4>" LOC = P115 | IOSTANDARD = LVCMOS33;
+NET "led<5>" LOC = P114 | IOSTANDARD = LVCMOS33;
+NET "led<6>" LOC = P112 | IOSTANDARD = LVCMOS33;
+NET "led<7>" LOC = P111 | IOSTANDARD = LVCMOS33;
+
+# --- Pulsadores ---------------------------------------------------------------
+# 4 pulsadores táctiles que cierran a GND: pulsado = 0. La placa no tiene
+# pull-up, así que PULLUP es obligatorio; sin él, la entrada flota al soltar
+# [Esq 4/5, 5/5; Doc §2.6].
+NET "sw<0>" LOC = P124 | IOSTANDARD = LVCMOS33 | PULLUP;
+NET "sw<1>" LOC = P123 | IOSTANDARD = LVCMOS33 | PULLUP;
+NET "sw<2>" LOC = P121 | IOSTANDARD = LVCMOS33 | PULLUP;
+NET "sw<3>" LOC = P120 | IOSTANDARD = LVCMOS33 | PULLUP;
+
+# --- Display de 7 segmentos (externo, cabecera P1) ----------------------------
+# La placa no trae display: es un dígito de cátodo común en una protoboard, con
+# una resistencia de 330 ohm por segmento y el común a GND (P1-40, nunca a un
+# pin de la FPGA). Segmentos activos a nivel alto.
+# Pines de la FPGA: [Esq 4/5] (GPIO-N1..N4, GPIO-P1..P3 del conector "HEADER P1")
+# y [Esq 5/5] (de GPIO a pin), que coinciden con la tabla de [Doc §2.8].
+# Numeración de la cabecera: la de [Doc §2.8] y de los números azules de
+# [Esq 4/5] (serigrafía): P1-39 = VCCIO, P1-40 = GND, P1-38 = P131. La numeración
+# interna de KiCad va al revés (patilla n de KiCad = patilla 41-n de la serigrafía).
+# Los 7 pines están en el banco 0, como los LEDs: LVCMOS33.
+NET "seg<0>" LOC = P131 | IOSTANDARD = LVCMOS33;   # a  P1-38  IO_L35N_GCLK16_0
+NET "seg<1>" LOC = P132 | IOSTANDARD = LVCMOS33;   # b  P1-37  IO_L35P_GCLK17_0
+NET "seg<2>" LOC = P133 | IOSTANDARD = LVCMOS33;   # c  P1-36  IO_L34N_GCLK18_0
+NET "seg<3>" LOC = P134 | IOSTANDARD = LVCMOS33;   # d  P1-35  IO_L34P_GCLK19_0
+NET "seg<4>" LOC = P137 | IOSTANDARD = LVCMOS33;   # e  P1-34  IO_L4N_0
+NET "seg<5>" LOC = P138 | IOSTANDARD = LVCMOS33;   # f  P1-33  IO_L4P_0
+NET "seg<6>" LOC = P139 | IOSTANDARD = LVCMOS33;   # g  P1-32  IO_L3N_0

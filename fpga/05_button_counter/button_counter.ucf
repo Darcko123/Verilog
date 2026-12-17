@@ -1,0 +1,22 @@
+# button_counter: reloj, 3 pulsadores y 8 LEDs. Líneas copiadas de ../mimas.ucf (ahí están las fuentes).
+# Banco 0 a 3.3 V (puente GS2 en 1-2): LVCMOS33.
+
+# Reloj: 100 MHz en un pin de reloj global
+NET "clk" LOC = P126 | IOSTANDARD = LVCMOS33;
+NET "clk" TNM_NET = "clk";
+TIMESPEC "TS_clk" = PERIOD "clk" 10 ns HIGH 50%;
+
+# Entradas: pulsadores (activos a nivel bajo, PULLUP obligatorio)
+NET "btn_inc" LOC = P124 | IOSTANDARD = LVCMOS33 | PULLUP;   # SW0: +1
+NET "btn_clr" LOC = P123 | IOSTANDARD = LVCMOS33 | PULLUP;   # SW1: a 0
+NET "btn_raw" LOC = P121 | IOSTANDARD = LVCMOS33 | PULLUP;   # SW2: sin antirrebote mientras se mantiene
+
+# Salidas: LEDs (activos a nivel alto)
+NET "led<0>" LOC = P119 | IOSTANDARD = LVCMOS33;
+NET "led<1>" LOC = P118 | IOSTANDARD = LVCMOS33;
+NET "led<2>" LOC = P117 | IOSTANDARD = LVCMOS33;
+NET "led<3>" LOC = P116 | IOSTANDARD = LVCMOS33;
+NET "led<4>" LOC = P115 | IOSTANDARD = LVCMOS33;
+NET "led<5>" LOC = P114 | IOSTANDARD = LVCMOS33;
+NET "led<6>" LOC = P112 | IOSTANDARD = LVCMOS33;
+NET "led<7>" LOC = P111 | IOSTANDARD = LVCMOS33;

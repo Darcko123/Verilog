@@ -1,5 +1,7 @@
 # Contador de programa (program counter) de 8 bits
 
+Llévalo a la placa → [fpga/04_program_counter_top](../../fpga/04_program_counter_top/): `program_counter` contando en binario en los LEDs de la Mimas Spartan 6, y [fpga/05_button_counter](../../fpga/05_button_counter/): contando pulsaciones, con `load` como reset.
+
 ## Concepto
 
 El **contador de programa** (*program counter*, PC) es el registro de un procesador que guarda la dirección de la siguiente instrucción. En cada ciclo de reloj, normalmente, **se incrementa** para pasar a la instrucción siguiente. Cuando hay un salto, **se carga** con una dirección nueva. Y si el procesador se detiene, **mantiene** su valor.

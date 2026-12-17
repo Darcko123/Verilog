@@ -1,0 +1,10 @@
+# led_pattern: solo los 8 LEDs. Líneas copiadas de ../mimas.ucf (ahí están las fuentes).
+# Banco 0 a 3.3 V (puente GS2 en 1-2): LVCMOS33.
+NET "led<0>" LOC = P119 | IOSTANDARD = LVCMOS33;
+NET "led<1>" LOC = P118 | IOSTANDARD = LVCMOS33;
+NET "led<2>" LOC = P117 | IOSTANDARD = LVCMOS33;
+NET "led<3>" LOC = P116 | IOSTANDARD = LVCMOS33;
+NET "led<4>" LOC = P115 | IOSTANDARD = LVCMOS33;
+NET "led<5>" LOC = P114 | IOSTANDARD = LVCMOS33;
+NET "led<6>" LOC = P112 | IOSTANDARD = LVCMOS33;
+NET "led<7>" LOC = P111 | IOSTANDARD = LVCMOS33;
