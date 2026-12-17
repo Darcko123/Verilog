@@ -109,7 +109,7 @@ Cada comando compila el testbench con sus dependencias, lo ejecuta, imprime `PAS
 
 ## En la placa: FPGA
 
-La carpeta [fpga/](fpga/) lleva estos módulos a una placa real, la **Numato Lab Mimas Spartan 6** (Xilinx XC6SLX9): instalación de ISE, flujo de síntesis e implementación, restricciones de pines (UCF) y ejemplos tema a tema, desde un patrón fijo en los LEDs hasta un contador con pulsadores y antirrebote. Sus testbenches pasan por el mismo `make test`. Empieza por la [guía FPGA](fpga/README.md).
+La carpeta [fpga/](fpga/) lleva estos módulos a una placa real, la **Numato Lab Mimas Spartan 6** (Xilinx XC6SLX9): instalación de ISE, flujo de síntesis e implementación, restricciones de pines (UCF) y ejemplos tema a tema, desde un patrón fijo en los LEDs hasta un contador con pulsadores y antirrebote y un display de 7 segmentos. Sus testbenches pasan por el mismo `make test`. Empieza por la [guía FPGA](fpga/README.md).
 
 ## Requisitos
 
@@ -198,7 +198,7 @@ Un testbench correcto imprime exactamente `PASS`. Si imprime `FAIL: <n> errores`
 │   └── vcd/        # VCD de demostración versionados
 ├── fpga/                             # guía y ejemplos para la Mimas Spartan 6
 │   ├── mimas.ucf                     # todos los pines de la placa
-│   └── 01_led_pattern/ … 05_button_counter/
+│   └── 01_led_pattern/ … 06_seg7_digits/
 ├── modules/
 │   ├── 00_hello/
 │   ├── 01_nand_gate/

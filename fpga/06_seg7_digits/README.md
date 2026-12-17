@@ -4,7 +4,7 @@
 
 `seg7_digits` es el primer ejemplo con un **periférico externo**: un display de 7 segmentos de un dígito, montado en una protoboard y conectado a la cabecera P1 de la placa (la Mimas no trae display). Cuenta de 0 a 9 a una cifra por segundo y vuelve a 0; la misma cifra sale en binario por LED3..LED0, para comparar.
 
-Sirve para **comprobar el cableado del display con un patrón conocido**. Un segmento cruzado o una resistencia mal puesta se ven enseguida al recorrer las diez cifras; el ejemplo siguiente, `07_counter_display`, no se prueba hasta que este funciona.
+Sirve para **comprobar el cableado del display con un patrón conocido**. Un segmento cruzado o una resistencia mal puesta se ven enseguida al recorrer las diez cifras.
 
 Un display de 7 segmentos son 7 LEDs con forma de barra, llamados `a`–`g`. En uno de **cátodo común** los 7 cátodos están unidos (el común, a GND) y cada ánodo es una patilla: un segmento se enciende con un `1` en su patilla, igual que los LEDs de la placa.
 
@@ -24,8 +24,6 @@ La carpeta tiene dos módulos:
 |--------|---------|----------|
 | `seg7_decoder` | [seg7_decoder.v](seg7_decoder.v) | Combinacional: cifra `0`–`9` → los 7 segmentos. `10`–`15` → apagado |
 | `seg7_digits` | [seg7_digits.v](seg7_digits.v) | *Top*: contador de cifras 0–9 que avanza con [`tick_generator`](../03_blinky/tick_generator.v) y lo muestra con `seg7_decoder` |
-
-`seg7_decoder` lo reutiliza `07_counter_display`.
 
 | Puerto / parámetro | Tipo | Descripción |
 |--------------------|------|-------------|
@@ -89,7 +87,7 @@ Es decir, ha entendido el `case` como una **memoria de solo lectura** de 16 posi
 - **Icarus**: `seg7_decoder_tb` da `FAIL: 6 errores`, uno por cada valor de `10` a `15` (`seg` se queda con la forma del `9`).
 - **XST**: 7 avisos `WARNING:Xst:737 - Found 1-bit latch for signal <seg<0>>` …`<seg<6>>`, el aviso de la [§2.2 de la guía](../README.md#22-qué-mirar-en-cada-informe).
 
-XST pone los latches **aunque en `seg7_digits` el contador nunca pase de 9**: sintetiza cada módulo por separado, y `seg7_decoder` tiene una entrada de 4 bits. Con el `default` apagado, los valores `10`–`15` sirven además para dejar el display **en blanco**, que es lo que usará `07_counter_display` entre cifras.
+XST pone los latches **aunque en `seg7_digits` el contador nunca pase de 9**: sintetiza cada módulo por separado, y `seg7_decoder` tiene una entrada de 4 bits. Con el `default` apagado, los valores `10`–`15` sirven además para dejar el display **en blanco**.
 
 ### Literales que se leen como el display
 
